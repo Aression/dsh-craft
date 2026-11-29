@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Craft (plan-first)",
+    "description": "Lean coding preset: plan before acting, human-readable output, built-in development-thinking skills.",
+    "detail": "./docs/DETAIL.md"
+  }
+}

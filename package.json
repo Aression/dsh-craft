@@ -1,0 +1,41 @@
+{
+  "name": "dsh-craft",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Craft: a plan-first, human-readable agent preset with built-in development-thinking skills for DeepSeek Harness (tuned for DeepSeek V4.1 / deepseek-v4.1-flash).",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "dsh-preset",
+    "agent-preset",
+    "deepseek-v4.1",
+    "planning",
+    "prompt-engineering"
+  ],
+  "license": "MIT",
+  "author": "Aression (https://github.com/Aression)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Aression/dsh-craft.git"
+  },
+  "homepage": "https://github.com/Aression/dsh-craft#readme",
+  "bugs": {
+    "url": "https://github.com/Aression/dsh-craft/issues"
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.5 <0.3.0-0",
+    "node": ">=22"
+  },
+  "scripts": {
+    "validate": "node scripts/validate.mjs"
+  },
+  "devDependencies": {
+    "js-yaml": "^4.1.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

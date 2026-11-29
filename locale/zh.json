@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Craft 开发模式（计划优先）",
+    "description": "先规划后动手、输出面向人类、内置开发思维技能的精简编码预设。",
+    "detail": "./docs/DETAIL.md"
+  }
+}
