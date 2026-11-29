@@ -1,8 +1,8 @@
 {
   "name": "dsh-craft",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
-  "description": "Craft: a plan-first, human-readable agent preset with built-in development-thinking skills for DeepSeek Harness (tuned for DeepSeek V4.1 / deepseek-v4.1-flash).",
+  "description": "Craft: a plan-first, human-readable agent preset with built-in development-thinking skills and a keyless web search provider for DeepSeek Harness.",
   "keywords": [
     "dsh",
     "deepseek-harness",
@@ -10,6 +10,7 @@
     "dsh-preset",
     "agent-preset",
     "deepseek-v4.1",
+    "web-search",
     "planning",
     "prompt-engineering"
   ],
@@ -23,12 +24,16 @@
   "bugs": {
     "url": "https://github.com/Aression/dsh-craft/issues"
   },
+  "exports": {
+    "./web-search": "./lib/web-search.js"
+  },
   "engines": {
     "dsh": ">=0.2.2-rc.5 <0.3.0-0",
     "node": ">=22"
   },
   "scripts": {
-    "validate": "node scripts/validate.mjs"
+    "validate": "node scripts/validate.mjs",
+    "test:search": "node scripts/test-search.mjs"
   },
   "devDependencies": {
     "js-yaml": "^4.1.0"

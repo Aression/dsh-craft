@@ -75,13 +75,53 @@ Craft 是普通 bundle patch，改 `cordis.patch.yml` 后重装即可：
 
 ```
 dsh-craft/
-├─ package.json              # dsh.bundle.patch
-├─ cordis.patch.yml          # preset `craft`：18 个插件行
+├─ package.json              # dsh.bundle.patch + exports["./web-search"]
+├─ cordis.patch.yml          # preset `craft` + keyless search provider + web pin
+├─ lib/web-search.js         # ctx.web 搜索 provider（Bing RSS / Brave / SearXNG）
 ├─ locale/{zh,en}.json       # 插件页显示名与描述
 ├─ docs/{DETAIL.md,RESEARCH.md}
-├─ scripts/validate.mjs      # 结构校验（CI 用）
+├─ scripts/{validate.mjs,test-search.mjs}
 └─ skills/                   # 6 个 skill，复制到 ~/.dsh/skills
 ```
+
+## 内置网络搜索（替换会 401 的内置后端）
+
+DSH 自带的 `web_search` 默认走 DeepSeek 的服务端搜索（Messages 搜索 / Search API），需要有效的 `DEEPSEEK_API_KEY`。当 key 无效或走第三方 provider（如 opencode-go）时，搜索会直接以 `HTTP 401` 失败——工具本身没问题，是后端鉴权挂了。
+
+Craft 自带一个**无需 API Key** 的搜索 provider：
+
+- provider id：`craft`，实现：`lib/web-search.js`
+- 后端：`bing`（Bing RSS，`?format=rss`，**直连即可用**，无需代理；失败时回退解析 Bing 结果 HTML）
+- 安装后 bundle patch 会把 profile 的 `web.searchProvider` 固定为 `craft`，`web_search` 工具（schema、`queries` 数组、来源引用、不可信内容包装）仍由 DSH 原生的 `dsh-tool-web` 提供，只换了检索后端。
+- 影响范围：**profile 级**（标准模式等所有预设都受益）；想改回来在「设置 → 内置插件 → 网页搜索与获取」里选择其它 provider 即可。
+
+### 配置（bundle patch 的 `craft-web-search` 行）
+
+| 字段 | 默认 | 说明 |
+|---|---|---|
+| `backends` | `['bing']` | 按顺序尝试，直到某个后端返回结果。可选 `bing` / `brave` / `searx` |
+| `proxy` | `''` | 代理 URL（如 `http://127.0.0.1:7897`）；为空时依次读 `HTTPS_PROXY`/`HTTP_PROXY`/`ALL_PROXY` 环境变量，都没有则直连 |
+| `timeoutMs` | `15000` | 单次 HTTP 请求超时 |
+| `cacheTtlMs` | `300000` | 相同查询的结果缓存；`0` 关闭 |
+| `maxSnippetChars` | `800` | 每个来源摘要的字符上限 |
+| `bingBaseURL` | `https://cn.bing.com/search` | Bing 搜索端点 |
+| `braveApiKeyEnv` | `BRAVE_API_KEY` | 启用 `brave` 后端时从该环境变量读取 key |
+| `searxBaseURL` | `''` | 启用 `searx` 后端时填自建 SearXNG 地址（公共实例普遍 429/拒绝 API，不建议） |
+
+### 验证
+
+```powershell
+npm run test:search                 # 直连测试 bing 后端
+npm run test:search -- --proxy http://127.0.0.1:7897
+```
+
+DSH 里验证：新会话（craft 预设）让它「搜索 DeepSeek Harness 预设，列出前 3 条来源」——应返回带标题、URL、摘要的来源列表。
+
+### 已知限制
+
+- Bing CN 索引对英文/小众技术词的覆盖一般；要更高质量可配 `brave`（需 key）或自建 SearXNG。
+- 无代理时只能检索可直连的 Bing；`brave`/公共 SearXNG 通常需要代理。
+- 结果排序与时效由 Bing 决定；搜索工具不负责抓取页面正文（那是 `web_fetch`）。
 
 ## 已知限制
 

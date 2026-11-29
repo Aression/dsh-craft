@@ -10,6 +10,7 @@
 
 - 工具面是 Standard 的精简子集：文件读写/搜索、shell、后台任务、todo、提问、技能、网页、deliverable；**不含** subagent / workflow / agent-team / office / schedule / goal / plugin-manager。
 - 重建了计划模式（`/plan`）与压缩（compaction + tool-result pruner）。
+- 自带一个无需 API Key 的 `ctx.web` 搜索 provider（`craft`，Bing RSS 后端），bundle patch 把 `web.searchProvider` 固定到它，用来替代需要有效 DeepSeek key 的内置搜索后端（后者在 key 无效时会 `web_search` 401）。
 - 技能通过 preset 的 `skill-filesystem` 从默认根发现：把 `skills/` 下的目录复制到 `~/.dsh/skills/`（或项目 `.dsh/skills/`）即可，标准模式也能用。
 
 ## 为什么这么配

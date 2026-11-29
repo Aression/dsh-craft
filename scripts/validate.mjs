@@ -3,6 +3,7 @@
 // It checks the bundle manifest, the preset patch, locales and skill frontmatter.
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
+import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import yaml from 'js-yaml'
 
@@ -99,6 +100,30 @@ for (const dir of dirs) {
   if (names.has(fm?.name)) fail(`duplicate skill name: ${fm?.name}`)
   names.add(fm?.name)
   ok(`skill ${fm?.name ?? dir.name}`)
+}
+
+// ── web search provider ───────────────────────────────────────────────────────
+const searchModule = join(root, 'lib', 'web-search.js')
+let providerId
+if (!existsSync(searchModule)) {
+  fail('lib/web-search.js missing')
+} else {
+  const source = readFileSync(searchModule, 'utf8')
+  const match = source.match(/export const PROVIDER_ID = '([a-z0-9-]+)'/)
+  if (!match) fail('lib/web-search.js: PROVIDER_ID export missing')
+  else providerId = match[1]
+  const syntax = spawnSync(process.execPath, ['--check', searchModule], { encoding: 'utf8' })
+  if (syntax.status !== 0) fail(`lib/web-search.js: syntax error\n${syntax.stderr}`)
+  if (pkg.exports?.['./web-search'] === undefined) fail('package.json: exports["./web-search"] missing')
+  const providerRows = rows.filter((row) => row.name === 'dsh-craft/web-search')
+  if (providerRows.length !== 1) fail(`expected 1 dsh-craft/web-search row, got ${providerRows.length}`)
+  const pinned = patch.find((entry) => entry.id === 'web' && entry.name === '@deepseek-ai/dsh-web')
+  if (pinned === undefined) fail('patch: web row override pinning the search provider missing')
+  else if (pinned.config?.searchProvider !== providerId) {
+    fail(`patch: web.searchProvider (${pinned.config?.searchProvider}) must equal PROVIDER_ID (${providerId})`)
+  }
+  else if (pinned.config?.fetchProvider === undefined) fail('patch: web row override must restate fetchProvider')
+  if (providerId !== undefined) ok(`web search provider ${providerId} wired and pinned`)
 }
 
 // ── report ────────────────────────────────────────────────────────────────────
