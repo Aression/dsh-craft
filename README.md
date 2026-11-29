@@ -8,13 +8,13 @@ Craft 是一个 DSH agent preset bundle（外加 6 个 skill），针对 DeepSee
 
 | 问题 | Craft 的做法 |
 |---|---|
-| **执行过于积极、缺计划** | persona 先分 build/fix；多文件、接口变更、需求歧义时才触发「先计划、后确认」；规划预算 8 步/5 分钟收敛、12 步/8 分钟强制出计划；plan mode 文本带证伪设计；`todo_write` 一次只允许一个进行中 |
+| **执行过于积极、缺计划** | persona 先分 build/fix；多文件、接口变更、需求歧义时才触发「先计划、后确认」；规划预算 8 步/5 分钟收敛、12 步/8 分钟强制出计划；plan mode 文本带证伪设计；3 步以上用 todo 列清单逐项推进 |
 | **输出对人类不够可读** | persona 后缀是输出契约：先结论、默认 ≤10 行、一句一动作、`path:line`/命令/URL 可定位、最终回复自足、禁 AI 套话、安全信息不压缩 |
 | **思考深度不足** | 6 个按需加载的 skill：`docs-first`、`scope-clarify`、`design-first`、`root-cause`、`verify-loop`、`human-readable` |
 
 ## 为什么这样设计（不是拍脑袋）
 
-- **官方模型卡**：V4.1-Flash 在 DSH Minimal 的编码基准（DeepSWE 72.6 / Terminal-Bench 2.1 90.6）**高于** Standard（70.5 / 85.8）与 PTC（67.6 / 85.8）→ 工具/提示越重不一定越好，Craft 因此用精简工具面。
+- **官方模型卡**：V4.1-Flash 在 DSH Minimal 的编码基准（DeepSWE 72.6 / Terminal-Bench 2.1 90.6）**高于** Standard（70.5 / 85.8）与 PTC（67.6 / 85.8）→ 工具/提示越重不一定越好。但可用性优先：Craft **保留 Standard 的完整工具面**（含 goal、schedule、subagent/workflow、office、plugin-manager），把「少而准」交给 persona 与流程约束，而不是砍功能。
 - **官方 1017 发布页**：该版本被 RL 训练成「更少轮次、直接交付、`shorter outputs`」并针对 DSH 优化 → 「过于积极」是训练目标，矫正要靠计划门控与收敛点，不是泛泛的「请谨慎」。
 - **社区实测**：纯 `think deeply` 指令会烧完预算且 0% 收敛（routing-suite P10，n=3）；`Think deeply first, then produce` 才 100% 收敛 → Craft 把「思考」绑定到产出与预算。
 - **输出侧**：Codex 官方提示词（先结论、≤10 行、`path:line`、不贴整份 diff/日志）、Claude Code output-styles（去掉 preamble/narration/recaps）、Google Technical Writing（一句一意、主动语态）是输出契约的来源。
@@ -51,6 +51,15 @@ Copy-Item -Recurse -Force '.\skills\*' "$env:USERPROFILE\.dsh\skills\"
 
 （macOS/Linux：`cp -R skills/* ~/.dsh/skills/`；也可放到项目的 `.dsh/skills/`。）
 
+可选：把 DSH 自带的 `dsh-doc` 官方技能也放进用户技能根，方便 craft 会话里查 DSH 文档：
+
+```powershell
+# Windows Desktop（路径按你的安装位置调整）
+Copy-Item -Recurse "$env:USERPROFILE\AppData\Local\Programs\...\resources\app.asar\dsh\node_modules\@deepseek-ai\dsh-agent-preset\skills\dsh-doc" "$env:USERPROFILE\.dsh\skills\"
+```
+
+不想手动复制也可以直接跳过：`dsh-doc` 只在需要查 DSH 文档时有用，不影响预设本身。
+
 ### 4. 切换预设
 
 **设置 → 通用 → Agent 预设** 选「Craft 开发模式（计划优先）」设为默认，或新任务输入框里单次选择。**已有会话不会自动切换。**
@@ -66,10 +75,20 @@ Copy-Item -Recurse -Force '.\skills\*' "$env:USERPROFILE\.dsh\skills\"
 
 Craft 是普通 bundle patch，改 `cordis.patch.yml` 后重装即可：
 
-- 加回 subagent：`- id: tool-subagent` / `name: '@deepseek-ai/dsh-tool-subagent'`
-- 加 goal 命令族：`command-goal`、`tool-goal`
-- 加办公文档：`tool-office`
-- 觉得规则太严：改 persona `suffix`（输出契约/开发纪律），或把长段挪进 skill。
+- **工具面与官方 Standard 预设对齐**：goal（`command-goal` + `tool-goal`）、schedule、subagent/workflow、office、plugin-manager 都在。想更轻就删对应行（例如删 `delegation` group、`tool-office`、`tool-plugin-manager`、`tool-schedule`），重装生效。
+- 想改交互风格：改 persona `prefix`/`suffix`（计划门控、输出契约、开发纪律），或把长段挪进 skill。
+- 搜索后端：见下面「内置网络搜索」一节的 `craft-web-search` 配置。
+
+### 与官方 Standard 预设的差异
+
+| 项 | 差异 |
+|---|---|
+| persona | 换成计划优先 + 人类可读输出契约 + 开发纪律 |
+| plan mode `section` | 增加证伪设计、8/12 步收敛预算 |
+| todo | 允许并行进行中（同 Standard），但 persona 要求逐项推进 |
+| skill | 默认扫描 `~/.dsh/skills` 与项目 `.dsh/skills`；官方 `dsh-doc` 需按安装步骤复制（可选） |
+| 搜索 | 新增 `craft-web-search` provider，并把 `web.searchProvider` 固定为 `craft` |
+| 未包含 | `tool-plugin-market`（Standard 里本来就 `disabled: true`，省略等价） |
 
 ## 目录结构
 

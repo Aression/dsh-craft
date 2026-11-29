@@ -8,13 +8,13 @@
 
 ## 组成
 
-- 工具面是 Standard 的精简子集：文件读写/搜索、shell、后台任务、todo、提问、技能、网页、deliverable；**不含** subagent / workflow / agent-team / office / schedule / goal / plugin-manager。
+- 工具面与官方 Standard 预设对齐：文件读写/搜索、shell、后台任务、todo、goal、schedule、提问、技能、网页、deliverable、subagent/workflow、office、plugin-manager。
 - 重建了计划模式（`/plan`）与压缩（compaction + tool-result pruner）。
 - 自带一个无需 API Key 的 `ctx.web` 搜索 provider（`craft`，Bing RSS 后端），bundle patch 把 `web.searchProvider` 固定到它，用来替代需要有效 DeepSeek key 的内置搜索后端（后者在 key 无效时会 `web_search` 401）。
 - 技能通过 preset 的 `skill-filesystem` 从默认根发现：把 `skills/` 下的目录复制到 `~/.dsh/skills/`（或项目 `.dsh/skills/`）即可，标准模式也能用。
 
 ## 为什么这么配
 
-- 官方 V4.1-Flash 模型卡：DSH Minimal 的编码基准（DeepSWE 72.6 / TB2.1 90.6）高于 Standard（70.5 / 85.8）与 PTC（67.6 / 85.8）→ 工具面/提示面越重不一定越好，故做精简。
+- 官方 V4.1-Flash 模型卡：DSH Minimal 的编码基准（DeepSWE 72.6 / TB2.1 90.6）高于 Standard（70.5 / 85.8）与 PTC（67.6 / 85.8）→ 工具面越重不一定越好；Craft 仍保留 Standard 完整工具面，用 persona/流程约束「少而准」。
 - 社区实测：首轮 persona/工具面决定整段轨迹；纯「think deeply」不绑收敛会 0% 收敛 → 计划文本同时写预算与收敛条件。
 - 命令式「先读文档」会把轨迹打回 let-me；中性陈述 + 任务需要时再读更稳 → 技能里用「按需读取」措辞。
