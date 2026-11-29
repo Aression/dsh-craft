@@ -4,6 +4,14 @@ All notable changes to `dsh-craft` are recorded here. Versions are the bundle/pa
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-29
+
+### Changed
+
+- **Skills upgraded to contract v2** (see `docs/SKILL-SPEC.md`): every `SKILL.md` now carries frontmatter metadata (`version: 2`, `craft: true`) and a single machine-readable YAML block that is the only source of truth for gates, steps and done criteria. The prose gate table, execution flow and exit checklist must match it by ID, order and count.
+- All six skills rewritten for executability: observable gate checks (`path:line`, command output, counts, diffs), per-step pass conditions and artifacts, explicit stop rules, failure enums (`STOP_AND_REPORT` / `ASK_USER` / `RETRY_ONCE` / `FALLBACK`), output templates and anti-examples. Key additions include Chesterton's Fence evidence gate (`docs-first`), one-round questioning limit (`scope-clarify`), tried falsification command (`design-first`), first-frame stack + assumption gates (`root-cause`), per-hunk diff and error-path verification (`verify-loop`), and an uncompressible-risk gate (`human-readable`).
+- `scripts/validate.mjs` now enforces the v2 contract: required sections in order, ID/count agreement between YAML and prose, gate/step/done minimums, enum values, one YAML block, frontmatter metadata, and the 12 KB / 260-line budget.
+
 ## [0.2.1] - 2026-11-29
 
 ### Fixed

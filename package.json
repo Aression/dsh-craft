@@ -1,6 +1,6 @@
 {
   "name": "dsh-craft",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "type": "module",
   "description": "Craft: a plan-first, human-readable agent preset with built-in development-thinking skills and a keyless web search provider for DeepSeek Harness.",
   "keywords": [

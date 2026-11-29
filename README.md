@@ -10,7 +10,7 @@ Craft 是一个 DSH agent preset bundle（外加 6 个 skill），针对 DeepSee
 |---|---|
 | **执行过于积极、缺计划** | persona 先分 build/fix；多文件、接口变更、需求歧义时才触发「先计划、后确认」；规划预算 8 步/5 分钟收敛、12 步/8 分钟强制出计划；plan mode 文本带证伪设计；3 步以上用 todo 列清单逐项推进 |
 | **输出对人类不够可读** | persona 后缀是输出契约：先结论、默认 ≤10 行、一句一动作、`path:line`/命令/URL 可定位、最终回复自足、禁 AI 套话、安全信息不压缩 |
-| **思考深度不足** | 6 个按需加载的 skill：`docs-first`、`scope-clarify`、`design-first`、`root-cause`、`verify-loop`、`human-readable` |
+| **思考深度不足** | 6 个按需加载的 skill：`docs-first`、`scope-clarify`、`design-first`、`root-cause`、`verify-loop`、`human-readable`。每个 skill 都带**机器可读契约**（gates / steps / done 的 YAML 块），门禁、执行流程、退出证据与停止规则一一对应，见 [`docs/SKILL-SPEC.md`](docs/SKILL-SPEC.md) |
 
 ## 为什么这样设计（不是拍脑袋）
 
@@ -98,10 +98,22 @@ dsh-craft/
 ├─ cordis.patch.yml          # preset `craft` + keyless search provider + web pin
 ├─ lib/web-search.js         # ctx.web 搜索 provider（Bing RSS / Brave / SearXNG）
 ├─ locale/{zh,en}.json       # 插件页显示名与描述
+├─ docs/SKILL-SPEC.md        # 技能 v2 规范（门禁/步骤/退出标准的机器可读契约）
 ├─ docs/{DETAIL.md,RESEARCH.md}
 ├─ scripts/{validate.mjs,test-search.mjs}
 └─ skills/                   # 6 个 skill，复制到 ~/.dsh/skills
 ```
+
+### 技能契约（v2）
+
+每个 `skills/<name>/SKILL.md` 都必须满足 [`docs/SKILL-SPEC.md`](docs/SKILL-SPEC.md)：
+
+- frontmatter 含 `name`（=目录名）、`description`（≤120 字符）、`whenToUse`、`metadata.version: 2`、`metadata.craft: true`；
+- 9 个固定章节，其中 `## 机器可读契约` 里唯一一个 ```yaml 块是 gates/steps/done 的唯一真源；
+- 门禁 ≥3、步骤 ≥4、退出标准 ≥3，ID 连续（`G1..`/`S1..`/`D1..`），`on_fail` 与 `tool` 取自固定枚举；
+- 正文的「门禁 / 执行流程 / 退出标准」三张表必须与 YAML 块**同 ID、同顺序、同数量**；
+- 每个 gate 有可观察判定（命令/文件/计数/diff）、每个 step 有模型可自判的通过条件、每个 done 有证据要求；
+- `npm run validate` / CI 会检查以上全部，任何一项不满足都会失败。
 
 ## 内置网络搜索（替换会 401 的内置后端）
 
